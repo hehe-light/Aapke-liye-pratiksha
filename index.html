@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>New Year 2026 | For Pratiksha</title>
+    <style>
+        * { box-sizing: border-box; touch-action: manipulation; }
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: #0b0e14;
+            font-family: 'Segoe UI', sans-serif; color: white;
+        }
+
+        #mute-btn {
+            position: fixed; top: 15px; right: 15px; z-index: 1000;
+            background: rgba(255, 215, 0, 0.3); border: 1px solid #ffd700;
+            color: white; border-radius: 50%; width: 45px; height: 45px; font-size: 20px;
+        }
+
+        .page {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; padding: 25px; text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(100%);
+        }
+        .page.active { transform: translateX(0); }
+        .page.prev { transform: translateX(-100%); }
+
+        h1 { font-size: 2.2rem; color: #ffd700; margin-bottom: 15px; }
+
+        /* Mailbox */
+        .mailbox-container { position: relative; width: 180px; height: 120px; perspective: 1000px; margin-bottom: 40px;}
+        .mailbox { width: 100%; height: 100%; background: #444; border-radius: 60px 60px 10px 10px; border: 4px solid #222; position: relative; }
+        .mailbox-door { position: absolute; bottom: 0; width: 100%; height: 100%; background: #666; border-radius: 60px 60px 10px 10px; border: 4px solid #222; transition: transform 0.8s; transform-origin: bottom; z-index: 4; }
+        .flag { position: absolute; right: -15px; top: 30px; width: 12px; height: 40px; background: #ff4d4d; border-radius: 5px; transform: rotate(90deg); transition: transform 0.4s; transform-origin: bottom; }
+        .letter { position: absolute; bottom: 10px; left: 5%; width: 90%; height: 100px; background: #fff; color: #333; border-radius: 5px; z-index: 3; transition: all 1s; overflow: hidden; }
+        .letter-content { padding: 15px; text-align: left; font-size: 0.85rem; height: 100%; overflow-y: auto; }
+        .door-open { transform: rotateX(-115deg); }
+        .flag-up { transform: rotate(0deg); }
+        .letter-out { height: 350px !important; transform: translateY(-300px); }
+
+        /* Typewriter Page */
+        #typewriter-container {
+            font-style: italic; color: #ffeb3b; font-size: 1rem; line-height: 1.5;
+            min-height: 300px; width: 100%; max-width: 350px; text-align: center;
+        }
+
+        .btn {
+            background: #ffd700; color: #000; border: none;
+            padding: 16px 35px; font-size: 1.1rem; font-weight: bold; border-radius: 50px; margin-top: 20px;
+        }
+
+        .btn-container { position: relative; width: 100%; height: 150px; margin-top: 10px; display: none; }
+        #yes-btn { background: #2ecc71; color: white; width: 180px; }
+        #no-btn { background: #e74c3c; color: white; width: 80px; position: absolute; transition: 0.1s; }
+
+        .confetti { position: absolute; z-index: 999; pointer-events: none; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <audio id="song1" loop><source src="https://www.pagalworld.com.sb/files/download/id/2144" type="audio/mpeg"></audio>
+    <audio id="song2" loop><source src="https://www.pagalworld.com.sb/files/download/id/2135" type="audio/mpeg"></audio>
+    <audio id="song3" loop><source src="https://www.pagalworld.com.sb/files/download/id/6179" type="audio/mpeg"></audio>
+    
+    <button id="mute-btn" onclick="toggleMute()">🔊</button>
+
+    <div class="page active" id="p1">
+        <h1 style="font-size: 4rem;">🎆</h1>
+        <h1>Happy New Year</h1>
+        <p>Pratiksha, I wanted to start 2026 by sharing something special with you...</p>
+        <button class="btn" onclick="startExperience()">Continue</button>
+    </div>
+
+    <div class="page" id="p2">
+        <div class="mailbox-container" onclick="openMailbox()">
+            <div class="mailbox"><div class="flag" id="mail-flag"></div><div class="mailbox-door" id="mail-door"></div></div>
+            <div class="letter" id="mail-letter">
+                <div class="letter-content">
+                    <p><strong>Dearest Pratiksha,</strong></p>
+                    <p>Happy New Year! As 2026 begins, there was only one person on my mind. Reflecting on 2025, the brightest highlights were the small moments I shared with you. You have an incredible way of making the world feel brighter just by being yourself.</p>
+                    <p>I’ve realized my favorite version of me exists when I’m around you. I want more morning texts, more inside jokes, and more time seeing that smile. Knowing you has already made my life so much better.</p>
+                    <p><strong>Forever yours, [Your Name]</strong></p>
+                </div>
+            </div>
+        </div>
+        <h2 id="mail-prompt">Letter for Pratiksha</h2>
+        <p id="mail-instruction">Tap the mailbox to open it</p>
+        <button class="btn" id="p2-next" style="display:none;" onclick="goToProposal()">One more thing...</button>
+    </div>
+
+    <div class="page" id="p3">
+        <div id="typewriter-container"></div>
+        <div class="btn-container" id="final-btns">
+            <p><strong>Will you be mine, Pratiksha?</strong></p>
+            <button id="yes-btn" class="btn" onclick="celebrate()">YES! 😍</button>
+            <button id="no-btn" class="btn" ontouchstart="moveNo()" onclick="moveNo()">No</button>
+        </div>
+    </div>
+
+    <div class="page" id="p4">
+        <h1 style="font-size: 5rem;">❤️</h1>
+        <h1>Best Start to 2026!</h1>
+        <p>You've made this day unforgettable, Pratiksha. I can't wait to see you!</p>
+    </div>
+
+    <script>
+        const s1 = document.getElementById('song1');
+        const s2 = document.getElementById('song2');
+        const s3 = document.getElementById('song3');
+        let currentSong = s1;
+
+        const textLines = [
+            "Pratiksha, I saw something today that reminded me so much of us...",
+            "And it sparked a thought I couldn't shake.",
+            "I found myself imagining just walking up to you,",
+            "looking into your eyes, and kissing you right then and there.",
+            "It’s that 'Kashish'—that magnetic pull I feel whenever you're near.",
+            "I don't want to just be the person who writes you letters...",
+            "I want to be the one who stands by your side,",
+            "holding your hand through everything 2026 throws at us.",
+            "Every song I hear, every beautiful thing I see,",
+            "it all leads back to you.",
+            "I'm tired of playing it safe and hiding how much I want you."
+        ];
+
+        function startExperience() {
+            s1.play(); nextPage('p1', 'p2');
+        }
+
+        function openMailbox() {
+            s1.pause(); s2.play(); currentSong = s2;
+            document.getElementById('mail-door').classList.add('door-open');
+            document.getElementById('mail-flag').classList.add('flag-up');
+            setTimeout(() => {
+                document.getElementById('mail-letter').classList.add('letter-out');
+                document.getElementById('p2-next').style.display = 'block';
+            }, 600);
+        }
+
+        function goToProposal() {
+            s2.pause(); s3.play(); currentSong = s3;
+            nextPage('p2', 'p3');
+            setTimeout(typeWriter, 1000);
+        }
+
+        function typeWriter() {
+            const container = document.getElementById('typewriter-container');
+            let lineIndex = 0;
+            function addLine() {
+                if (lineIndex < textLines.length) {
+                    let p = document.createElement('p');
+                    p.style.opacity = '0'; p.style.transition = 'opacity 1.5s';
+                    p.innerHTML = textLines[lineIndex];
+                    container.appendChild(p);
+                    setTimeout(() => { p.style.opacity = '1'; }, 50);
+                    lineIndex++;
+                    setTimeout(addLine, 3500); 
+                } else {
+                    document.getElementById('final-btns').style.display = 'block';
+                }
+            }
+            addLine();
+        }
+
+        function nextPage(curr, next) {
+            document.getElementById(curr).classList.remove('active');
+            document.getElementById(curr).classList.add('prev');
+            document.getElementById(next).classList.add('active');
+        }
+
+        function moveNo() {
+            const btn = document.getElementById('no-btn');
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight);
+            btn.style.position = 'fixed'; btn.style.left = x + 'px'; btn.style.top = y + 'px';
+        }
+
+        function celebrate() {
+            nextPage('p3', 'p4');
+            setInterval(() => createConfetti(10), 150);
+        }
+
+        function toggleMute() {
+            currentSong.muted = !currentSong.muted;
+            document.getElementById('mute-btn').innerText = currentSong.muted ? "🔇" : "🔊";
+        }
+
+        function createConfetti(count) {
+            const colors = ['#ffd700', '#ff4d4d', '#ffffff', '#00d4ff'];
+            for (let i = 0; i < count; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.top = '-10px';
+                c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                c.style.width = (Math.random() * 8 + 4) + 'px';
+                c.style.height = c.style.width;
+                const dur = Math.random() * 2 + 2;
+                c.style.animationDuration = dur + 's';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), dur * 1000);
+            }
+        }
+    </script>
+</body>
+</html>
